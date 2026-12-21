@@ -1,0 +1,16 @@
+#cloud-config
+hostname: k3s-agent
+users:
+  - name: ubuntu
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    groups: users, admin
+    shell: /bin/bash
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKz8/qypysF2IN6sC55jkGsbAbfVg0Ta69BiRnrq3BSW guaxinobi@protonmail.com
+package_update: true
+packages:
+  - curl
+  - qemu-guest-agent
+runcmd:
+  - systemctl enable --now qemu-guest-agent
+  - curl -sfL https://get.k3s.io | K3S_URL="https://${server_ip}:6443" K3S_TOKEN="lokales-lab-token-123" sh -
