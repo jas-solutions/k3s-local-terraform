@@ -22,10 +22,11 @@ resource "libvirt_volume" "k3s_server_disk" {
 }
 
 resource "libvirt_volume" "k3s_agent_disk" {
-  name           = "k3s-agent.qcow2"
+  name           = "k3s-agent-${count.index +1}.qcow2"
   pool           = "default"
   base_volume_id = libvirt_volume.ubuntu_base.id
   size           = 21474836480 # 20 GB
+  count          = 2
 }
 
 resource "libvirt_cloudinit_disk" "server_init" {
@@ -51,21 +52,24 @@ resource "libvirt_domain" "k3s_server" {
 }
 
 resource "libvirt_cloudinit_disk" "agent_init" {
-  name = "k3s-agent-cloudinit.iso"
-  pool = "default"
+  count = 2
+  name  = "k3s-agent-cloudinit-${count.index +1}.iso"
+  pool  = "default"
   user_data = templatefile("${path.module}/cloud-init-agent.yaml", {
     server_ip = libvirt_domain.k3s_server.network_interface[0].addresses[0]
+    hostname  = "k3s-agent-${count.index +1}"
   })
 }
 
 resource "libvirt_domain" "k3s_agent" {
-  name      = "k3s-agent"
+  count     = 2
+  name      = "k3s-agent-${count.index +1}"
   memory    = 4096
   vcpu      = 2
-  cloudinit = libvirt_cloudinit_disk.agent_init.id
+  cloudinit = libvirt_cloudinit_disk.agent_init[count.index].id
 
   disk {
-    volume_id = libvirt_volume.k3s_agent_disk.id
+    volume_id = libvirt_volume.k3s_agent_disk[count.index].id
   }
 
   network_interface {
@@ -79,5 +83,5 @@ output "k3s_server_ip" {
 }
 
 output "k3s_agent_ip" {
-  value = libvirt_domain.k3s_agent.network_interface[0].addresses[0]
+  value = [for agent in libvirt_domain.k3s_agent : agent.network_interface[0].addresses[0]]
 }

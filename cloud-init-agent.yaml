@@ -1,5 +1,5 @@
 #cloud-config
-hostname: k3s-agent
+hostname: ${hostname}
 users:
   - name: ubuntu
     sudo: ALL=(ALL) NOPASSWD:ALL
