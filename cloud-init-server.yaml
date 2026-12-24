@@ -13,4 +13,4 @@ packages:
   - qemu-guest-agent
 runcmd:
   - systemctl enable --now qemu-guest-agent
-  - curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server --token=lokales-lab-token-123 --node-taint CriticalAddonsOnly=true:NoExecute" sh -
+  - curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server --disable=traefik --disable=servicelb --token=lokales-lab-token-123 --node-taint CriticalAddonsOnly=true:NoExecute" sh -
